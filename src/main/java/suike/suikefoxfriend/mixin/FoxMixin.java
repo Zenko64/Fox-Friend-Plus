@@ -424,33 +424,6 @@ public abstract class FoxMixin extends Animal implements IOwnable {//, Tameable 
         return null;
     }
 
-//尝试捡起物品
-    @Inject(method = "canHoldItem", at = @At("HEAD"), cancellable = true)
-    private void onCanPickupItem(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (this.isTamed()) { // 是否驯服
-            boolean canPickupItem = false;
-            ItemStack handItem = ((Fox) (Object) this).getMainHandItem();
-
-            if (handItem.isEmpty() || !this.canPickup(handItem)) {
-                canPickupItem = this.canPickup(stack);
-            }
-
-            cir.setReturnValue(canPickupItem); // 设置返回值
-        }
-    }
-
-    public boolean canPickup(ItemStack stack) {
-        Item dropItem = stack.getItem();
-        if (SuiKe.foxCanPickupItemList.contains(dropItem)) {
-            return true;
-        } else if (SuiKe.foxNotPickupItemList.contains(dropItem)) {
-            return false;
-        } else if ((FoodProperties) stack.get(DataComponents.FOOD) != null) {
-            return true;
-        }
-        return false;
-    }
-
 //禁止等待时停止睡觉
     @Inject(method = "wakeUp", at = @At("HEAD"), cancellable = true)
     private void onStopSleeping(CallbackInfo ci) {
