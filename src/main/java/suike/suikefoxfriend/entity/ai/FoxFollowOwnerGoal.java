@@ -65,7 +65,7 @@ public class FoxFollowOwnerGoal extends Goal {
     }
 
     private boolean cannotFollow() {
-        return ((IOwnable) this.fox).isWaiting(); 
+        return ((IOwnable) this.fox).isWaiting() || this.fox.isLeashed();
     }
 
     @Override
