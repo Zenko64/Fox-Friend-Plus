@@ -93,7 +93,7 @@ public class FoxFollowOwnerGoal extends Goal {
             this.updateCountdownTicks = this.adjustedTickDelay(10);
             if (this.fox.distanceToSqr(this.owner) >= 144.0D) {
                 this.tryTeleport();
-            } else if (this.fox.canMove()) {
+            } else if (!this.fox.isSleeping() && !this.fox.isSitting() && !this.fox.isFaceplanted()) {
                 this.fox.getNavigation().moveTo(this.owner, this.speed);
             }
         }
