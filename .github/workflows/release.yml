@@ -1,0 +1,45 @@
+name: Build and release
+
+on:
+  push:
+    branches: [ "26.1.x" ]
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up JDK 25
+      uses: actions/setup-java@v4
+      with:
+        java-version: '25'
+        distribution: 'temurin'
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+
+    - name: Build
+      run: |
+        chmod +x gradlew
+        ./gradlew build
+
+    - name: Publish release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+        jar=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
+        cp "$jar" "fox-friend-remastered-${version}.jar"
+        tag="v${version}"
+        if gh release view "$tag" >/dev/null 2>&1; then
+          gh release upload "$tag" "fox-friend-remastered-${version}.jar" --clobber
+        else
+          gh release create "$tag" "fox-friend-remastered-${version}.jar" \
+            --target "${GITHUB_SHA}" --title "$tag" \
+            --notes "26.1.x build with the tamed-fox goal leak fixed."
+        fi

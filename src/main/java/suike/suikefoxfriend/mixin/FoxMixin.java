@@ -292,7 +292,7 @@ public abstract class FoxMixin extends Animal implements IOwnable {//, Tameable 
         Fox foxEntity = (Fox) (Object) this;
         IOwnable foxIOwnable = (IOwnable) foxEntity;
 
-        if (((IOwnable) foxEntity).isTamed() && !((MobAccessor) this).getGoalSelector().getAvailableGoals().contains(new FoxAttackWithOwnerGoal(foxEntity))) ((MobAccessor) this).getGoalSelector().addGoal(3, new FoxAttackWithOwnerGoal(foxEntity));
+        if (((IOwnable) foxEntity).isTamed() && ((MobAccessor) this).getGoalSelector().getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof FoxAttackWithOwnerGoal)) ((MobAccessor) this).getGoalSelector().addGoal(3, new FoxAttackWithOwnerGoal(foxEntity));
         try {
             if (foxIOwnable.isTamed() && !(foxEntity.getAttributes().getModifierValue(Attributes.ATTACK_DAMAGE, Identifier.fromNamespaceAndPath(SuiKe.MOD_ID, "tamed_attack_damage")) == 2.0)) {
                 AttributeInstance attackDamage = foxEntity.getAttribute(Attributes.ATTACK_DAMAGE);
